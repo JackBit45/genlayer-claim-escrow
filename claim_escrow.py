@@ -16,8 +16,8 @@ Design:
   {decision, release_bps, confidence, reasoning}. Free-form reasoning is
   stored for audit but never compared.
 - Equivalence check: validators independently re-run the same prompt and
-  accept the leader only if the decision matches exactly, release_bps is
-  within +/-1000 bps (10%), and confidence is in the same band
+  accept the leader only if the decision AND normalized release_bps match
+  exactly, and confidence is in the same band
   (low <50, mid 50-79, high >=80). Consensus is on the settlement decision,
   not on identical wording.
 - Prompt-injection guard: criteria/evidence are fenced as data; the prompt
@@ -32,6 +32,8 @@ DECISIONS = ("release", "refund", "split")
 
 
 def _clamp_bps(value) -> int:
+    if isinstance(value, bool):
+        return 0
     try:
         v = int(value)
     except Exception:
@@ -58,6 +60,8 @@ def _normalize(raw) -> dict:
         bps = 0
     elif bps in (0, 10000):  # a split must actually split
         bps = 5000
+    if decision == "split":
+        bps = max(500, min(9500, (bps + 250) // 500 * 500))  # normalized bucket
     try:
         confidence = max(0, min(100, int(raw.get("confidence", 0))))
     except Exception:
@@ -77,7 +81,7 @@ def _band(confidence: int) -> int:
 def _equivalent(leader: dict, mine: dict) -> bool:
     return (
         leader["decision"] == mine["decision"]
-        and abs(leader["release_bps"] - mine["release_bps"]) <= BPS_TOLERANCE
+        and leader["release_bps"] == mine["release_bps"]  # exact (steward fix)
         and _band(leader["confidence"]) == _band(mine["confidence"])
     )
 
@@ -92,6 +96,7 @@ class ClaimEscrowAdjudicator(gl.Contract):
     # ---------- deterministic shell ----------
     @gl.public.write
     def open_case(self, worker: str, amount: u256, criteria: str) -> u256:
+        assert len(worker) == 42 and worker.startswith("0x"), "worker address"
         assert 0 < len(criteria) <= MAX_TEXT, "criteria length"
         assert amount > u256(0), "amount must be positive"
         case_id = self.next_id
@@ -133,7 +138,8 @@ class ClaimEscrowAdjudicator(gl.Contract):
     def adjudicate(self, case_id: u256) -> str:
         case = self._load(case_id)
         assert case["status"] == "CLAIMED", "case not claimed"
-        criteria, evidence = case["criteria"], case["evidence"]
+        clean = lambda t: t.replace("</", "< /")
+        criteria, evidence = clean(case["criteria"]), clean(case["evidence"])
 
         prompt = f"""You are an impartial escrow adjudicator.
 Decide how much of the escrowed amount the worker earned, by comparing the

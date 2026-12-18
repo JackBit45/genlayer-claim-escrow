@@ -1,11 +1,11 @@
 {
  "deployer": "0x0F9a9daf5BCe0E0159a2e30679E59436D441BdeD",
  "network": "studionet",
- "deploy_tx": "0x1a7b266188b7cc4861d40914d7c650921a5261ef004d5740519c1f50e1e32f33",
- "contract": "0x19e23637db39B9c26f669476BAdEa025aC11Bc68",
- "open_case_tx": "0x6a2c277849dea79a512333e018bd5ec0775bbeea383550c1e45a63317ca67b0c",
- "submit_evidence_tx": "0x59a6003536c36700d9c5b387a5212dab5e28e373a1c0e2d1b971bdbc5bea9629",
- "adjudicate_tx": "0x2bf55528ccecd6d32c5a12bcf70922be6f84d2644b4cb1c533c54f99f9a8b1da",
+ "deploy_tx": "0x1ed228b3f3d8b5826512b9cd093528a84de3bf0ac72a125b154d494d5d7e84db",
+ "contract": "0xcB9762933EDADAD0B20f84698d6A232E066523DD",
+ "open_case_tx": "0x2b6f02d7ec30ce9f82c4ae8aa3292a95d52767cec767bd066261756b61c80ac9",
+ "submit_evidence_tx": "0x31caf75a91cee85eac65ade85d24dca79ce83f5aa3407d7371ed66b5f8888450",
+ "adjudicate_tx": "0x354267b9b0a717e2cfeefd14061cccbe7018fc3d978a39a1807d2899e99fed6b",
  "demo_case": {
   "payer": "0x0F9a9daf5BCe0E0159a2e30679E59436D441BdeD",
   "worker": "0x0F9a9daf5BCe0E0159a2e30679E59436D441BdeD",
@@ -15,11 +15,11 @@
   "status": "SETTLED",
   "verdict": {
    "decision": "split",
-   "release_bps": 6667,
-   "confidence": 90,
-   "reasoning": "The hero with headline and CTA and the working mobile menu meet two of three acceptance criteria. The measured 3.1-second load time fails the under-2-second requirement. With no weighting specified, release two-thirds to the worker."
+   "release_bps": 6500,
+   "confidence": 95,
+   "reasoning": "Two of three acceptance criteria were met: the hero includes a headline and CTA, and the mobile menu works. The 3.1-second load time fails the under-2-second requirement. With no weighting specified, release two-thirds to the worker."
   },
-  "released": 666700,
-  "refunded": 333300
+  "released": 650000,
+  "refunded": 350000
  }
 }

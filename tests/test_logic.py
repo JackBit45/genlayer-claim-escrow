@@ -20,14 +20,16 @@ def test_refund_and_garbage_default_to_zero():
 def test_split_must_actually_split_and_clamps():
     assert _normalize({"decision": "split", "release_bps": 0})["release_bps"] == 5000
     assert _normalize({"decision": "split", "release_bps": 99999})["release_bps"] == 5000
-    assert _normalize({"decision": "split", "release_bps": 2500})["release_bps"] == 2500
+    assert _normalize({"decision": "split", "release_bps": 2600})["release_bps"] == 2500
 
 def test_equivalence_tolerance_and_bands():
     a = _normalize({"decision": "split", "release_bps": 6000, "confidence": 85})
     b = _normalize({"decision": "split", "release_bps": 6900, "confidence": 99})
     c = _normalize({"decision": "split", "release_bps": 7500, "confidence": 85})
     d = _normalize({"decision": "release", "release_bps": 10000, "confidence": 85})
-    assert _equivalent(a, b) and not _equivalent(a, c) and not _equivalent(a, d)
+    assert not _equivalent(a, b) and not _equivalent(a, c) and not _equivalent(a, d)
+    same = _normalize({"decision": "split", "release_bps": 6000, "confidence": 99})
+    assert _equivalent(a, same)  # exact bps, confidence band, reasoning may differ
 
 def test_split_accounting():
     amount, bps = 1_000_000, 6000
